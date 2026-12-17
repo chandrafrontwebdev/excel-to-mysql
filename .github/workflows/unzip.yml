@@ -1,0 +1,30 @@
+name: unzip
+on: push
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          mkdir -p /tmp/x
+          unzip -o excel-to-mysql.zip -d /tmp/x
+          find /tmp/x -name '__MACOSX' -type d -prune -exec rm -rf {} +
+          find /tmp/x -name '.DS_Store' -delete
+          count=$(find /tmp/x -mindepth 1 -maxdepth 1 | wc -l)
+          src=/tmp/x
+          if [ "$count" -eq 1 ]; then
+            only=$(find /tmp/x -mindepth 1 -maxdepth 1)
+            if [ -d "$only" ]; then src="$only"; fi
+          fi
+          cp -a "$src"/. .
+          rm -f excel-to-mysql.zip
+          rm -f .github/workflows/unzip.yml
+          find . -path ./.git -prune -o -type f -print | sort
+          git config user.name "chandrafrontwebdev"
+          git config user.email "chandrafrontwebdev@users.noreply.github.com"
+          git add -A
+          git commit -m "Add excel-to-mysql project files"
+          git push
